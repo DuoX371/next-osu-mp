@@ -8,11 +8,11 @@ const description =
 export async function generateMetadata(): Promise<Metadata> {
   const origin = await getSiteOrigin();
   return {
-    title: 'About | osu! Multiplayer Lobby Search',
+    title: 'About | osu! Multiplayer Lobby Finder',
     description,
     alternates: { canonical: `${origin}/about` },
     openGraph: {
-      title: 'About | osu! Multiplayer Lobby Search',
+      title: 'About | osu! Multiplayer Lobby Finder',
       description,
       url: `${origin}/about`,
       siteName: 'osu! mp search',
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: 'About | osu! Multiplayer Lobby Search',
+      title: 'About | osu! Multiplayer Lobby Finder',
       description,
       images: ['/kerusi.jpg'],
     },
@@ -45,7 +45,7 @@ export default function AboutPage() {
 
         <section className="text-sm leading-7 text-muted-foreground">
           <p>
-            osu! Multiplayer Lobby Search makes it easier to explore recent multiplayer activity.
+            osu! Multiplayer Lobby Finder makes it easier to explore recent multiplayer activity.
           </p>
         </section>
 

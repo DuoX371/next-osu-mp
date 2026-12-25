@@ -22,15 +22,19 @@ const themeScript = `
   })();
 `;
 
+const title = 'osu! Multiplayer Lobby Finder | MP Links & Match History';
+const description =
+  'Find old osu! multiplayer matches and mp links by username, lobby title, beatmap ID, or player ID.';
+
 export async function generateMetadata(): Promise<Metadata> {
   const origin = await getSiteOrigin();
   return {
-    title: "osu! Multiplayer Lobby Search",
-    description: "Find osu! multiplayer lobbies by username, lobby title, beatmap ID, or player ID.",
+    title,
+    description,
     metadataBase: new URL(origin),
     openGraph: {
-      title: "osu! Multiplayer Lobby Search",
-      description: "Find osu! multiplayer lobbies by username, lobby title, beatmap ID, or player ID.",
+      title,
+      description,
       url: origin,
       siteName: "osu! mp search",
       images: [
@@ -45,8 +49,8 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: "osu! Multiplayer Lobby Search",
-      description: "Find osu! multiplayer lobbies by username, lobby title, beatmap ID, or player ID.",
+      title,
+      description,
       images: ['/kerusi.jpg']
     },
     alternates: {

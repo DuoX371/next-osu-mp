@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useQuery, useSubscription } from '@apollo/client/react';
 import { LobbyFilter } from '@/components/lobby/lobby-filter';
+import { LobbyIntro } from '@/components/lobby/lobby-intro';
 import { LobbyList } from '@/components/lobby/lobby-list';
 import { GET_LATEST_LOBBY_ID, GET_LOBBIES, LATEST_LOBBY_SUBSCRIPTION } from '@/lib/graphql/queries/lobbies';
 import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
@@ -76,7 +77,7 @@ export default function HomePage() {
       {/* Masthead */}
       <div className="mb-8 flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-baseline sm:justify-between">
         <h1 className="font-display text-2xl font-normal tracking-tight text-foreground">
-          osu! multiplayer lobby search 🤓
+          osu! multiplayer lobby finder 🤓
         </h1>
         <div className="flex flex-wrap items-center gap-3">
           <span className="relative flex h-1.5 w-1.5">
@@ -84,7 +85,7 @@ export default function HomePage() {
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-green-500" />
           </span>
           latest #{latestId}
-          {resultCount !== null && (
+          {hasFilter && resultCount !== null && (
             <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
               {resultCount} results
             </span>
@@ -99,73 +100,79 @@ export default function HomePage() {
         </Suspense>
       </div>
 
-      {/* Pagination */}
-      <div className="mt-4 mb-4 flex items-center justify-between">
-        <button
-          onClick={() => setPage((p) => p - 1)}
-          disabled={!hasPreviousPage}
-          className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
-        >
-          ← prev
-        </button>
+      {hasFilter ? (
+        <>
+          {/* Pagination */}
+          <div className="mt-4 mb-4 flex items-center justify-between">
+            <button
+              onClick={() => setPage((p) => p - 1)}
+              disabled={!hasPreviousPage}
+              className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              ← prev
+            </button>
 
-        {/* Page info + size selector */}
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[11px] text-muted-foreground">
-            page {page + 1} of {totalPages}
-          </span>
+            {/* Page info + size selector */}
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[11px] text-muted-foreground">
+                page {page + 1} of {totalPages}
+              </span>
 
-          <div className="flex items-center gap-1">
-            {PAGE_SIZES.map((size) => (
-              <button
-                key={size}
-                onClick={() => handlePageSizeChange(size)}
-                className={`font-mono text-[11px] px-2 py-0.5 rounded-sm transition-colors ${
-                  pageSize === size
-                    ? 'bg-foreground text-background'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {size}
-              </button>
-            ))}
+              <div className="flex items-center gap-1">
+                {PAGE_SIZES.map((size) => (
+                  <button
+                    key={size}
+                    onClick={() => handlePageSizeChange(size)}
+                    className={`font-mono text-[11px] px-2 py-0.5 rounded-sm transition-colors ${
+                      pageSize === size
+                        ? 'bg-foreground text-background'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              onClick={() => setPage((p) => p + 1)}
+              disabled={!hasNextPage}
+              className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              next →
+            </button>
           </div>
-        </div>
 
-        <button
-          onClick={() => setPage((p) => p + 1)}
-          disabled={!hasNextPage}
-          className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
-        >
-          next →
-        </button>
-      </div>
-
-      {/* Expand all — sits between pagination and list */}
-      {!loading && tableData?.lobbies?.lobbies && tableData.lobbies.lobbies.length > 0 && (
-        <div className="mt-2 mb-1 flex justify-end">
-        <button
-          onClick={() => setAllExpanded((p) => !p)}
-          className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
-        >
-          {allExpanded ? (
-            <>
-              <ChevronsDownUp size={12} />
-              hide all
-            </>
-          ) : (
-            <>
-              <ChevronsUpDown size={12} />
-              expand all
-            </>
+          {/* Expand all — sits between pagination and list */}
+          {!loading && tableData?.lobbies?.lobbies && tableData.lobbies.lobbies.length > 0 && (
+            <div className="mt-2 mb-1 flex justify-end">
+            <button
+              onClick={() => setAllExpanded((p) => !p)}
+              className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {allExpanded ? (
+                <>
+                  <ChevronsDownUp size={12} />
+                  hide all
+                </>
+              ) : (
+                <>
+                  <ChevronsUpDown size={12} />
+                  expand all
+                </>
+              )}
+            </button>
+          </div>
           )}
-        </button>
-      </div>
+
+
+          {/* Results */}
+          <LobbyList lobbies={tableData?.lobbies.lobbies as any ?? []} loading={loading} allExpanded={allExpanded} />
+        </>
+      ) : (
+        <LobbyIntro />
       )}
-
-
-      {/* Results */}
-      <LobbyList lobbies={tableData?.lobbies.lobbies as any ?? []} loading={loading} allExpanded={allExpanded} />
 
       <img
         src="/kalsit.png"
